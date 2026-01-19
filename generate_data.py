@@ -78,14 +78,16 @@ def generate_synthetic_data(
     if mode == "deterministic":
         bulk = n_cells_per_bulk * proportions @ sig
     elif mode == "exact_cells":
-        # Sample specific cells for each bulk
+        # Sample specific cells for each bulk (with replacement if needed)
         by_type = {t: [i for i, l in enumerate(labels) if l == t] for t in range(n_types)}
         bulk = np.zeros((n_bulk_samples, n_genes))
         for i in range(n_bulk_samples):
             counts = rng.multinomial(n_cells_per_bulk, proportions[i])
             for t in range(n_types):
                 if counts[t] > 0:
-                    idx = rng.choice(by_type[t], counts[t], replace=False)
+                    # Use replacement if counts exceed population
+                    replace = counts[t] > len(by_type[t])
+                    idx = rng.choice(by_type[t], counts[t], replace=replace)
                     bulk[i] += ref[idx].sum(0)
     else:  # stochastic
         by_type = {t: [i for i, l in enumerate(labels) if l == t] for t in range(n_types)}
