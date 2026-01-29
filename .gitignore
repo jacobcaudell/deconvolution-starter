@@ -48,6 +48,10 @@ data/
 experiment_results.json
 *.log
 
+# Local run logs (keep locally, don't commit)
+task1_run_*.txt
+task2_run_*.txt
+
 # OS
 .DS_Store
 Thumbs.db
